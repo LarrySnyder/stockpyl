@@ -345,7 +345,7 @@ def find_nearest(array, values, sorted=False, index=dict()):
 		Array of indices.
 	"""
 	array = np.asarray(array)
-	values = np.array(values, ndmin=1, copy=False)
+	values = np.atleast_1d(values)
 	ind = np.zeros(values.shape)
 	for v in range(values.size):
 		ind[v] = index.get(values[v])
@@ -1142,6 +1142,10 @@ def sum_of_continuous_uniforms_distribution(n, lo=0, hi=1):
 	class sum_of_continuous_uniforms_rv(stats.rv_continuous):
 
 		def _cdf(self, x):
+			# SciPy passes x as an array, but irwin_hall_cdf() expects a scalar.
+			return np.vectorize(self._scalar_cdf, otypes=[float])(x)
+
+		def _scalar_cdf(self, x):
 			# P(X <= x) = P(Y <= (y - n * lo) / (hi - lo)), where Y is the sum of
 			# n U[0,1] r.v.s and therefore has an Irwin-Hall distribution.
 			if x < n * lo:
@@ -1154,6 +1158,7 @@ def sum_of_continuous_uniforms_distribution(n, lo=0, hi=1):
 	# Check whether n is an integer.
 	if not is_integer(n):
 		raise ValueError("n must be an integer")
+	n = int(n)
 
 	distribution = sum_of_continuous_uniforms_rv()
 

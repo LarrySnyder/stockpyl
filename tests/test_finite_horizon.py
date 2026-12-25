@@ -63,7 +63,7 @@ class TestFiniteHorizon(unittest.TestCase):
 		mat_contents = sio.loadmat(matlab_filename)
 		reorder_points_mat = list(np.transpose(mat_contents["s_small"])[0])
 		order_up_to_levels_mat = list(np.transpose(mat_contents["S_large"])[0])
-		total_cost_mat = float(mat_contents["total_cost"])
+		total_cost_mat = mat_contents["total_cost"].item()
 		cost_matrix_mat = mat_contents["costmatrix"]
 		oul_matrix_mat = mat_contents["OULmatrix"]
 		x_range_mat = list(np.transpose(mat_contents["xrange"])[0])

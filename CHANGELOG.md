@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `fixed_cost` attribute in `SupplyChainNode` that is used in simulations (via [@LayanSulei](https://github.com/LayanSulei)).
 - `lead_time` parameter in `newsvendor_poisson()` (via [@LayanSulei](https://github.com/LayanSulei)).
 
+### Fixed
+- Errors in `optimize_base_stock_levels()`, `newsvendor_with_disruptions()`, and `discrete_second_loss()` with recent versions of NumPy and SciPy.
+
 ## [1.0.2]
 
 ### Added
