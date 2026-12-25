@@ -512,6 +512,67 @@ class TestNearestDictValue(unittest.TestCase):
 		self.assertEqual(helpers.nearest_dict_value(0.23, the_dict), 'foo')
 		self.assertIsNone(helpers.nearest_dict_value(6, the_dict))
 
+class TestFindNearest(unittest.TestCase):
+	@classmethod
+	def set_up_class(cls):
+		"""Called once, before any tests."""
+		print_status('TestFindNearest', 'set_up_class()')
+
+	@classmethod
+	def tear_down_class(cls):
+		"""Called once, after all tests, if set_up_class successful."""
+		print_status('TestFindNearest', 'tear_down_class()')
+
+	def test_list(self):
+		"""Test that find_nearest() returns correct indices if values is a list."""
+		print_status('TestFindNearest', 'test_list()')
+
+		for is_sorted in (True, False):
+			ind = helpers.find_nearest([0, 1, 2, 3], [0.2, 1.9, 7], sorted=is_sorted)
+			np.testing.assert_array_equal(ind, [0, 2, 3])
+
+	def test_scalar(self):
+		"""Test that find_nearest() returns a 1-element array if values is a scalar."""
+		print_status('TestFindNearest', 'test_scalar()')
+
+		ind = helpers.find_nearest(np.array([0, 1, 2, 3]), 1.9, sorted=True)
+		np.testing.assert_array_equal(ind, [2])
+
+
+class TestSumOfContinuousUniformsDistribution(unittest.TestCase):
+	@classmethod
+	def set_up_class(cls):
+		"""Called once, before any tests."""
+		print_status('TestSumOfContinuousUniformsDistribution', 'set_up_class()')
+
+	@classmethod
+	def tear_down_class(cls):
+		"""Called once, after all tests, if set_up_class successful."""
+		print_status('TestSumOfContinuousUniformsDistribution', 'tear_down_class()')
+
+	def test_cdf(self):
+		"""Test that cdf() is correct for scalars and arrays."""
+		print_status('TestSumOfContinuousUniformsDistribution', 'test_cdf()')
+
+		dist = helpers.sum_of_continuous_uniforms_distribution(2)
+		self.assertAlmostEqual(dist.cdf(0.5), 0.125)
+		np.testing.assert_allclose(dist.cdf([-1, 0.5, 1, 1.5, 3]), [0, 0.125, 0.5, 0.875, 1])
+
+	def test_ppf(self):
+		"""Test that ppf() is correct if the uniforms are not on [0, 1]."""
+		print_status('TestSumOfContinuousUniformsDistribution', 'test_ppf()')
+
+		dist = helpers.sum_of_continuous_uniforms_distribution(2, lo=10, hi=20)
+		self.assertAlmostEqual(dist.ppf(0.5), 30)
+
+	def test_float_n(self):
+		"""Test that n may be a float if its value is an integer."""
+		print_status('TestSumOfContinuousUniformsDistribution', 'test_float_n()')
+
+		dist = helpers.sum_of_continuous_uniforms_distribution(2.0)
+		self.assertAlmostEqual(dist.cdf(0.5), 0.125)
+
+
 class TestIsContinuousDistribution(unittest.TestCase):
 	@classmethod
 	def set_up_class(cls):
