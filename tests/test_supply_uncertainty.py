@@ -409,6 +409,41 @@ class TestNewsvendorWithAdditiveYieldUncertainty(unittest.TestCase):
 		"""Called once, after all tests, if set_up_class successful."""
 		print_status('TestNewsvendorWithAdditiveYieldUncertainty', 'tear_down_class()')
 
+	def test_binomial_yield(self):
+		"""Check both optimized and user-supplied stock levels under binomial yield."""
+		from scipy.stats import binom
+
+		# Extra units 0, 1, 2 have probabilities 9/16, 6/16, 1/16.
+		params = dict(holding_cost=3, stockout_cost=1, demand=10,
+					  yield_distribution=binom(2, 0.25))
+		level, cost = newsvendor_with_additive_yield_uncertainty(**params)
+		self.assertEqual(level, 9)
+		self.assertAlmostEqual(cost, (9 + 3) / 16)
+
+		# With 8 planned units, shortages are 2, 1, 0 respectively.
+		level, cost = newsvendor_with_additive_yield_uncertainty(
+			**params, base_stock_level=8)
+		self.assertEqual(level, 8)
+		self.assertAlmostEqual(cost, (2 * 9 + 6) / 16)
+
+	def test_fixed_level_normal_yield(self):
+		"""At the mean, both one-sided losses are sigma / sqrt(2*pi)."""
+		level, cost = newsvendor_with_additive_yield_uncertainty(
+			holding_cost=1, stockout_cost=3, demand=12,
+			yield_mean=2, yield_sd=3, base_stock_level=10)
+		self.assertEqual(level, 10)
+		self.assertAlmostEqual(cost, 4 * 3 / np.sqrt(2 * np.pi))
+
+	def test_zero_level_with_custom_loss(self):
+		"""A specified level of zero must bypass optimization."""
+		level, cost = newsvendor_with_additive_yield_uncertainty(
+			holding_cost=1, stockout_cost=3, demand=1,
+			yield_distribution=uniform(0, 4), base_stock_level=0,
+			loss_function=lambda x: uniform_loss(x, 0, 4))
+		self.assertEqual(level, 0)
+		# Integrate the shortage over [0, 1] and surplus over [1, 4].
+		self.assertAlmostEqual(cost, 3 * (1 / 8) + 9 / 8)
+
 	def test_example_9_6(self):
 		"""Test that newsvendor_with_additive_yield_uncertainty() function correctly solves Example 9.6.
 		"""
